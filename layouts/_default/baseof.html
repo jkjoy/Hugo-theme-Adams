@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang | default "zh-CN" }}">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>{{ block "title" . }}{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}{{ end }}</title>
+
+    {{- if .Description }}
+    <meta name="description" content="{{ .Description }}">
+    {{- else if .Site.Params.description }}
+    <meta name="description" content="{{ .Site.Params.description }}">
+    {{- end }}
+
+    {{- if .Keywords }}
+    <meta name="keywords" content="{{ delimit .Keywords "," }}">
+    {{- else if .Site.Params.keywords }}
+    <meta name="keywords" content="{{ .Site.Params.keywords }}">
+    {{- end }}
+
+    <link href="{{ "css/style.css" | relURL }}" type="text/css" rel="stylesheet">
+    <link href="{{ "css/caomei.css" | relURL }}" type="text/css" rel="stylesheet">
+    {{- if not .Site.Params.disablePjax }}
+    <link href="{{ "css/pjax-fix.css" | relURL }}" type="text/css" rel="stylesheet">
+    {{- end }}
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+    <link rel="alternate icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">
+
+    {{- if hugo.IsProduction }}
+    {{- template "_internal/google_analytics.html" . }}
+    {{- end }}
+
+    {{ partial "head-extra.html" . }}
+</head>
+<body>
+<script>
+    {{- if .Site.Params.autoMode }}
+    document.addEventListener("DOMContentLoaded", (event) => {
+        let mode = getComputedStyle(document.documentElement).getPropertyValue('content');
+        if (mode.indexOf('dark') > -1 && !document.body.classList.contains('night')) {
+            document.querySelector('.setting_tool .c ul li.night').click();
+        }
+        if (mode.indexOf('light') > -1 && !document.body.classList.contains('undefined')) {
+            document.querySelector('.setting_tool .c ul li.undefined').click();
+        }
+    });
+    {{- end }}
+    document.body.className = (localStorage.adams_color_style || "") + " " + (localStorage.adams_font_style || "");
+</script>
+
+{{ partial "header.html" . }}
+
+{{ block "main" . }}{{ end }}
+
+{{ partial "footer.html" . }}
+
+</body>
+</html>
