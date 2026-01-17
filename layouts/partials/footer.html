@@ -318,6 +318,137 @@
     {{- end }}
 })();
 </script>
+{{- else if eq $commentSystem "gitalk" }}
+<!-- Gitalk 评论数加载（通过 GitHub Issues API） -->
+<script data-no-instant>
+(function() {
+    function showWrapper(el) {
+        if (!el) return;
+        var wrapper = el.closest('.gitalk-comment-count-wrap');
+        if (wrapper) {
+            wrapper.style.display = '';
+        } else {
+            el.style.display = '';
+        }
+    }
+
+    function loadGitalkCommentCounts() {
+        var countElements = document.querySelectorAll('.gitalk-comment-count');
+        if (countElements.length === 0) return;
+
+        var owner = '{{ .Site.Params.comments.gitalk.owner | default "" }}';
+        var repo = '{{ .Site.Params.comments.gitalk.repo | default "" }}';
+        if (!owner || !repo) return;
+
+        var ttlMs = 60 * 60 * 1000; // 1h cache
+        var pathMap = {};
+        countElements.forEach(function(el) {
+            var path = el.getAttribute('data-path');
+            if (!path) return;
+            if (!pathMap[path]) pathMap[path] = [];
+            pathMap[path].push(el);
+        });
+
+        var paths = Object.keys(pathMap);
+        if (paths.length === 0) return;
+
+        function cacheKey(path) {
+            return 'adams_gitalk_comment_count:' + owner + '/' + repo + ':' + path;
+        }
+
+        function getCached(path) {
+            try {
+                var raw = localStorage.getItem(cacheKey(path));
+                if (!raw) return null;
+                var data = JSON.parse(raw);
+                if (!data || typeof data.count !== 'number' || typeof data.ts !== 'number') return null;
+                if (Date.now() - data.ts > ttlMs) return null;
+                return data.count;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setCached(path, count) {
+            try {
+                localStorage.setItem(cacheKey(path), JSON.stringify({ count: count, ts: Date.now() }));
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        function setCount(path, count) {
+            (pathMap[path] || []).forEach(function(el) {
+                el.textContent = String(count);
+                showWrapper(el);
+            });
+        }
+
+        function fetchCount(path) {
+            var url = 'https://api.github.com/repos/' +
+                encodeURIComponent(owner) + '/' +
+                encodeURIComponent(repo) +
+                '/issues?labels=' + encodeURIComponent(path) +
+                '&state=all&per_page=1&sort=created&direction=desc';
+
+            return fetch(url, {
+                headers: {
+                    'Accept': 'application/vnd.github+json'
+                }
+            }).then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function(items) {
+                if (!Array.isArray(items) || items.length === 0) return 0;
+                var issue = items[0];
+                if (issue && issue.pull_request) return 0;
+                return typeof issue.comments === 'number' ? issue.comments : 0;
+            });
+        }
+
+        var concurrency = 4;
+        var queue = paths.slice();
+
+        function worker() {
+            if (queue.length === 0) return Promise.resolve();
+            var path = queue.shift();
+
+            var cached = getCached(path);
+            if (cached !== null) {
+                setCount(path, cached);
+                return worker();
+            }
+
+            return fetchCount(path).then(function(count) {
+                setCached(path, count);
+                setCount(path, count);
+            }).catch(function() {
+                // 静默失败：保持隐藏（不显示“0 评论”）
+            }).then(worker);
+        }
+
+        var workers = [];
+        for (var i = 0; i < concurrency; i++) workers.push(worker());
+        Promise.all(workers);
+    }
+
+    // 页面加载时执行
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadGitalkCommentCounts);
+    } else {
+        loadGitalkCommentCounts();
+    }
+
+    {{- if not .Site.Params.disablePjax }}
+    // PJAX 切换后重新加载
+    if (typeof InstantClick !== 'undefined') {
+        InstantClick.on('change', function() {
+            loadGitalkCommentCounts();
+        });
+    }
+    {{- end }}
+})();
+</script>
 {{- end }}
 {{- end }}
 

@@ -32,7 +32,8 @@
                             <a href="{{ .RelPermalink }}">{{ .Title }}</a>
                         </td>
                         {{- if $.Site.Params.comments }}
-                        <td width="80" style="text-align:right; color: #AAB2BD;">
+                        {{- $commentSystem := $.Site.Params.comments.system | default "none" -}}
+                        <td width="80" style="text-align:right; color: #AAB2BD;{{ if eq $commentSystem "gitalk" }}display:none{{ end }}" class="{{ if eq $commentSystem "gitalk" }}gitalk-comment-count-wrap{{ end }}">
                             {{ partial "comment-count.html" . }} 评论
                         </td>
                         {{- end }}

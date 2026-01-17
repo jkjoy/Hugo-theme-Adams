@@ -6,7 +6,7 @@
     {{- else if eq $commentSystem "artalk" -}}
         <span class="artalk-comment-count" data-page-key="{{ .RelPermalink }}" data-page-title="{{ .Title }}">0</span>
     {{- else if eq $commentSystem "gitalk" -}}
-        <span class="comment-count" data-path="{{ .RelPermalink }}">0</span>
+        <span class="gitalk-comment-count" data-path="{{ .RelPermalink }}"></span>
     {{- else -}}
         <span class="comment-count" data-path="{{ .RelPermalink }}">0</span>
     {{- end -}}

@@ -49,7 +49,11 @@
 
                 <div class="fields">
                     <span><i class="czs-time-l"></i> <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006-01-02" }}</time></span> /
-                    <span><i class="czs-talk-l"></i>
+                    {{- $commentSystem := "none" -}}
+                    {{- with .Site.Params.comments -}}
+                        {{- $commentSystem = .system | default "none" -}}
+                    {{- end -}}
+                    <span class="{{ if eq $commentSystem "gitalk" }}gitalk-comment-count-wrap{{ end }}" {{ if eq $commentSystem "gitalk" }}style="display:none"{{ end }}><i class="czs-talk-l"></i>
                     {{ partial "comment-count.html" . }}评</span>
                 </div>
 

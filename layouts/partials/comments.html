@@ -117,54 +117,63 @@ function initComments() {
         document.body.appendChild(script);
     }
 
-    {{- else if eq $commentSystem "gitalk" }}
-    // Gitalk 评论系统
-    if (typeof Gitalk !== 'undefined') {
-        const gitalk = new Gitalk({
-            clientID: '{{ .Site.Params.comments.gitalk.clientID }}',
-            clientSecret: '{{ .Site.Params.comments.gitalk.clientSecret }}',
-            repo: '{{ .Site.Params.comments.gitalk.repo }}',
-            owner: '{{ .Site.Params.comments.gitalk.owner }}',
-            admin: [{{ range .Site.Params.comments.gitalk.admin }}'{{ . }}',{{ end }}],
-            id: location.pathname,
-            distractionFreeMode: {{ .Site.Params.comments.gitalk.distractionFreeMode | default "false" }},
-            {{- if .Site.Params.comments.gitalk.proxy }}
-            proxy: '{{ .Site.Params.comments.gitalk.proxy }}',
-            {{- end }}
-            {{- if .Site.Params.comments.gitalk.language }}
-            language: '{{ .Site.Params.comments.gitalk.language }}',
-            {{- end }}
-        });
-        gitalk.render('comments');
-    } else {
-        const linkCSS = document.createElement('link');
-        linkCSS.rel = 'stylesheet';
-        linkCSS.href = 'https://cdn.staticfile.org/gitalk/1.8.0/gitalk.min.css';
-        document.head.appendChild(linkCSS);
+	    {{- else if eq $commentSystem "gitalk" }}
+	    // Gitalk 评论系统
+	    function initGitalk() {
+	        const el = document.querySelector('#comments');
+	        if (!el) {
+	            console.warn('Gitalk: #comments element not found, skipping initialization');
+	            return;
+	        }
+	
+	        const config = {
+	            clientID: '{{ .Site.Params.comments.gitalk.clientID | default "" }}',
+	            repo: '{{ .Site.Params.comments.gitalk.repo | default "" }}',
+	            owner: '{{ .Site.Params.comments.gitalk.owner | default "" }}',
+	            admin: [{{- range $i, $v := .Site.Params.comments.gitalk.admin -}}{{- if $i }}, {{ end -}}'{{ $v }}'{{- end -}}],
+	            id: location.pathname,
+	            distractionFreeMode: {{ .Site.Params.comments.gitalk.distractionFreeMode | default false }},
+	            {{- if .Site.Params.comments.gitalk.proxy }}
+	            proxy: '{{ .Site.Params.comments.gitalk.proxy }}',
+	            {{- end }}
+	            {{- if .Site.Params.comments.gitalk.language }}
+	            language: '{{ .Site.Params.comments.gitalk.language }}',
+	            {{- end }}
+	            {{- if .Site.Params.comments.gitalk.clientSecret }}
+	            clientSecret: '{{ .Site.Params.comments.gitalk.clientSecret }}',
+	            {{- end }}
+	        };
+	
+	        if (!config.clientID || !config.repo || !config.owner) {
+	            el.innerHTML = '<p style="opacity:.8">Gitalk 未正确配置：请检查 <code>clientID</code>/<code>repo</code>/<code>owner</code>。</p>';
+	            console.warn('Gitalk: missing required config (clientID/repo/owner)');
+	            return;
+	        }
+	
+	        if (!config.clientSecret && !config.proxy) {
+	            console.warn('Gitalk: missing clientSecret/proxy; OAuth token exchange may fail (e.g. "Bad credentials")');
+	        }
+	
+	        const gitalk = new Gitalk(config);
+	        gitalk.render('comments');
+	    }
+	
+	    if (typeof Gitalk !== 'undefined') {
+	        initGitalk();
+	    } else {
+	        const linkCSS = document.createElement('link');
+	        linkCSS.rel = 'stylesheet';
+	        linkCSS.href = 'https://cdn.staticfile.org/gitalk/1.8.0/gitalk.min.css';
+	        document.head.appendChild(linkCSS);
 
-        const script = document.createElement('script');
-        script.src = 'https://cdn.staticfile.org/gitalk/1.8.0/gitalk.min.js';
-        script.onload = function() {
-            const gitalk = new Gitalk({
-                clientID: '{{ .Site.Params.comments.gitalk.clientID }}',
-                clientSecret: '{{ .Site.Params.comments.gitalk.clientSecret }}',
-                repo: '{{ .Site.Params.comments.gitalk.repo }}',
-                owner: '{{ .Site.Params.comments.gitalk.owner }}',
-                admin: [{{ range .Site.Params.comments.gitalk.admin }}'{{ . }}',{{ end }}],
-                id: location.pathname,
-                distractionFreeMode: {{ .Site.Params.comments.gitalk.distractionFreeMode | default "false" }},
-                {{- if .Site.Params.comments.gitalk.proxy }}
-                proxy: '{{ .Site.Params.comments.gitalk.proxy }}',
-                {{- end }}
-                {{- if .Site.Params.comments.gitalk.language }}
-                language: '{{ .Site.Params.comments.gitalk.language }}',
-                {{- end }}
-            });
-            gitalk.render('comments');
-        };
-        document.body.appendChild(script);
-    }
-    {{- end }}
+	        const script = document.createElement('script');
+	        script.src = 'https://cdn.staticfile.org/gitalk/1.8.0/gitalk.min.js';
+	        script.onload = function() {
+	            initGitalk();
+	        };
+	        document.body.appendChild(script);
+	    }
+	    {{- end }}
 }
 
 // 初始化评论

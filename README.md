@@ -65,7 +65,17 @@ theme = "adams"
     repo = "your-repo"
     owner = "your-github-username"
     admin = ["your-github-username"]
+    # 可选：用于代理 GitHub OAuth token 交换（部分环境否则可能出现 “Bad credentials”）
+    # 例：proxy = "https://cors.isomorphic-git.org/https://github.com/login/oauth/access_token"
+    # proxy = "https://your-proxy/https://github.com/login/oauth/access_token"
 ```
+
+#### Gitalk 常见问题：Error: Bad credentials
+
+- 检查 `clientID` / `clientSecret` 是否和 GitHub OAuth App 中的一致（填错/复制错会直接 401）。
+- 确认 `repo` / `owner` 正确，且仓库已开启 Issues（Settings → Features → Issues）。
+- 清理浏览器缓存的旧 token（DevTools → Application → Local Storage，删除 Gitalk 相关条目）后重新登录。
+- 如果你所在网络/浏览器环境导致 OAuth token 交换请求失败，给 Gitalk 配置可用的 `proxy`（见上方注释）。
 
 ### 4. 创建内容
 

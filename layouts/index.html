@@ -35,7 +35,11 @@
                                   itemprop="datePublished" pubdate>{{ .Date.Format "2006-01-02" }}</time>发布
                         </span>
                         <span class="hr"></span>
-                        <span class="comments">
+                        {{- $commentSystem := "none" -}}
+                        {{- with .Site.Params.comments -}}
+                            {{- $commentSystem = .system | default "none" -}}
+                        {{- end -}}
+                        <span class="comments {{ if eq $commentSystem "gitalk" }}gitalk-comment-count-wrap{{ end }}" {{ if eq $commentSystem "gitalk" }}style="display:none"{{ end }}>
                             {{ partial "comment-count.html" . }} 条评论
                         </span>
                     </footer>
