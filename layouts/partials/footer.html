@@ -11,7 +11,7 @@
         {{- end }}
         <div style="display: flex;justify-content: space-between;">
             <div class='left'>
-                <span>&copy; {{ now.Format "2006" }} <a href="{{ .Site.BaseURL }}">{{ .Site.Title }}</a></span>
+                <span>&copy; {{ now.Format "2006" }} {{ .Site.Title }}</span>
                 {{- if .Site.Params.icp }}
                 <span> . <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">{{ .Site.Params.icp }}</a></span>
                 {{- end }}
